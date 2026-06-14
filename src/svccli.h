@@ -96,6 +96,13 @@ private:
      */
     int uninstall();
 
+    /*!
+     * \brief Execute application
+     * \details Executes the application entrypoint in the current thread.
+     * \return Application exit code (0 on success)
+     */
+    int exec();
+
     // === Helpers =============================================================
     /*!
      * \brief Init SCM access

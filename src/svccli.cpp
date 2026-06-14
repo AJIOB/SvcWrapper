@@ -64,6 +64,8 @@ int SvcCli::run()
         return install();
     } else if (m_argv[1] == "uninstall") {
         return uninstall();
+    } else if (m_argv[1] == "exec") {
+        return exec();
     }
 
     cerr << "Unknown command!" << endl;
@@ -78,6 +80,7 @@ int SvcCli::help() const
          << "  help         Displays this message.\n"
          << "  install      Installs the " << m_svcName << " service. (Needs admin privileges!)\n"
          << "  uninstall    Uninstalls the " << m_svcName << " service. (Needs admin privileges!)\n"
+         << "  exec         Executes the " << m_svcName << " as a usual application.\n"
          << endl;
     return ECODE_OK;
 }
@@ -282,6 +285,29 @@ int SvcCli::uninstall()
     return code;
 }
 
+int SvcCli::exec()
+{
+    cout << "Executing " << m_svcName << " as a usual application..." << endl;
+
+    std::vector<char*> argv;
+    argv.reserve(m_argc);
+    for (int i = 0; i < m_argc; ++i) {
+        if (i == 1) {
+            // Skip the `exec` command itself from arguments
+            continue;
+        }
+        argv.push_back(m_argv[i].data());
+    }
+    argv.push_back(nullptr);
+
+    if (m_svcCfg.svcCallbackMain == nullptr) {
+        cerr << "Service callback function is not set!" << endl;
+        return ECODE_SYNTAX;
+    }
+
+    return m_svcCfg.svcCallbackMain(m_argc, argv.data());
+}
+
 int SvcCli::initSCM(ScmAccess accessLevel)
 {
     assert(m_hSCM == NULL);
@@ -308,4 +334,3 @@ constexpr DWORD SvcCli::convertStartType(SvcWrapperConfig::StartType startType) 
     default: return SERVICE_DISABLED;
     }
 }
-
